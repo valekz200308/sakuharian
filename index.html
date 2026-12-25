@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SakuHarian — Atur Uang Harian Tanpa Ribet</title>
+  <meta name="description" content="SakuHarian adalah aplikasi pencatat keuangan harian Android bergaya Neo-Brutalism. 100% Offline-First, Gratis, Tanpa Iklan, dilengkapi Mode Privasi, Widget, dan Rekap PDF." />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFF9F2',
+            peach: '#FFE8D6',
+            limeNeo: '#D7F5A9',
+            yellowNeo: '#FFE45E',
+            orangeNeo: '#FFD3A5',
+            lavenderNeo: '#E2D4FF',
+            coralNeo: '#FFB5A7',
+            ink: '#141414',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Neo-Brutalism Utilities & Animations -->
+  <style>
+    :root {
+      --ink: #141414;
+      --cream: #FFF9F2;
+      --peach: #FFE8D6;
+      --lime: #D7F5A9;
+      --yellow: #FFE45E;
+      --orange: #FFD3A5;
+      --lavender: #E2D4FF;
+      --coral: #FFB5A7;
+    }
+
+    body {
+      background-color: var(--cream);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Neo-Brutalism Core Borders & Hard Shadows */
+    .neo-border {
+      border: 2.5px solid var(--ink);
+    }
+
+    .neo-shadow {
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .neo-shadow-sm {
+      box-shadow: 2.5px 2.5px 0px var(--ink);
+    }
+
+    .neo-shadow-lg {
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    /* Interactive Press Effect */
+    .neo-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+    }
+
+    .neo-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    .neo-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .neo-btn-sm {
+      border: 2px solid var(--ink);
+      box-shadow: 2.5px 2.5px 0px var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .neo-btn-sm:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0.5px 0.5px 0px var(--ink);
+    }
+
+    /* Subtle Dot Grid Background for Hero */
+    .bg-dot-grid {
+      background-image: radial-gradient(rgba(20, 20, 20, 0.14) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+    }
+
+    /* Accordion Smooth Transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-icon {
+      transition: transform 0.25s ease;
+    }
+
+    .accordion-item[data-open="true"] .accordion-icon {
+      transform: rotate(45deg);
+    }
+
+    /* Phone Mockup Quick-Add Popover Animation */
+    .quick-add-panel {
+      transform-origin: bottom right;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .quick-add-panel.hidden-panel {
+      opacity: 0;
+      transform: scale(0.88) translateY(8px);
+      pointer-events: none;
+    }
+
+    /* Floating Accent Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    .animate-float-delayed {
+      animation: floatSlow 6.5s ease-in-out 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-yellowNeo selection:text-ink">
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b-[2.5px] border-ink">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-[74px] flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-11 h-11 rounded-xl bg-yellowNeo neo-border neo-shadow-sm flex items-center justify-center transition-transform group-hover:-rotate-3">
+          <!-- Custom SVG Piggy Bank / Wallet Icon -->
+          <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z" />
+            <path d="M2 9v1c0 1.1.9 2 2 2h1" />
+            <path d="M16 11h.01" />
+          </svg>
+        </div>
+        <span class="text-xl sm:text-2xl font-black tracking-tight text-ink">SakuHarian</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-7 text-[15px] font-bold">
+        <a href="#fitur" class="hover:underline decoration-2 underline-offset-4">Fitur</a>
+        <a href="#cara-kerja" class="hover:underline decoration-2 underline-offset-4">Cara Kerja</a>
+        <a href="#privasi" class="hover:underline decoration-2 underline-offset-4">Privasi</a>
+        <a href="#faq" class="hover:underline decoration-2 underline-offset-4">FAQ</a>
+      </nav>
+
+      <!-- Right CTA + Mobile Hamburger -->
+      <div class="flex items-center gap-3">
+        <button type="button" data-open-download class="hidden sm:inline-flex items-center gap-2 bg-yellowNeo text-ink font-extrabold text-sm px-5 py-2.5 rounded-full neo-btn cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Unduh APK
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" class="md:hidden w-11 h-11 rounded-xl bg-white neo-border neo-shadow-sm flex items-center justify-center cursor-pointer">
+          <svg id="hamburgerIcon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-cream border-t-[2.5px] border-ink px-4 py-4">
+      <nav class="flex flex-col gap-2 font-extrabold text-base">
+        <a href="#fitur" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-peach">Fitur</a>
+        <a href="#cara-kerja" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-peach">Cara Kerja</a>
+        <a href="#privasi" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-peach">Privasi</a>
+        <a href="#faq" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-peach">FAQ</a>
+        <button type="button" data-open-download class="mt-2 w-full inline-flex items-center justify-center gap-2 bg-yellowNeo text-ink font-black py-3 rounded-full neo-btn cursor-pointer">
+          Unduh APK Android
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative pt-10 pb-16 sm:pt-14 sm:pb-24 overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+          <!-- Left Column: Copy & CTA -->
+          <div class="lg:col-span-6 text-left">
+            <div class="inline-flex items-center gap-2 bg-yellowNeo px-4 py-1.5 rounded-full neo-border neo-shadow-sm text-xs sm:text-sm font-black tracking-tight mb-6">
+              <span class="w-2.5 h-2.5 rounded-full bg-ink inline-block"></span>
+              Offline-First &bull; Gratis &bull; Tanpa Iklan
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-[56px] font-black leading-[1.06] tracking-tight text-ink mb-5">
+              Atur Uang Harian <span class="inline-block bg-limeNeo px-2.5 py-0.5 rounded-xl neo-border -rotate-1">Tanpa Ribet.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg font-semibold text-neutral-700 leading-relaxed max-w-xl mb-8">
+              Catat pengeluaran dalam hitungan detik, pantau batas harian, dan jaga privasi finansialmu langsung dari HP.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-wrap items-center gap-4 mb-8">
+              <button type="button" data-open-download class="inline-flex items-center justify-center gap-2.5 bg-yellowNeo text-ink font-black text-base px-7 py-3.5 rounded-2xl neo-btn cursor-pointer">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Download Android
+              </button>
+
+              <a href="#fitur" class="inline-flex items-center justify-center gap-2 bg-white text-ink font-extrabold text-base px-7 py-3.5 rounded-2xl neo-btn">
+                Lihat Fitur
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </a>
+            </div>
+
+            <!-- Trust Strip -->
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs sm:text-sm font-bold text-neutral-800">
+              <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12" /></svg>
+                Tanpa Akun
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                Data di HP Sendiri
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+                Bahasa ID &amp; EN
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Smartphone Mockup -->
+          <div class="lg:col-span-6 flex flex-col items-center relative">
+            <!-- Decorative Neo-Brutalism Geometric Accents -->
+            <div class="absolute inset-0 bg-dot-grid rounded-[40px] -z-20 scale-95 opacity-80"></div>
+            <div class="hidden sm:block absolute -top-4 right-8 w-14 h-14 bg-lavenderNeo neo-border neo-shadow rounded-2xl rotate-12 -z-10 animate-float"></div>
+            <div class="hidden sm:block absolute bottom-20 left-4 w-12 h-12 bg-limeNeo neo-border neo-shadow rounded-full -z-10 animate-float-delayed"></div>
+            <div class="hidden sm:block absolute top-1/2 -right-2 w-9 h-9 bg-yellowNeo neo-border neo-shadow-sm rotate-45 -z-10"></div>
+
+            <!-- Smartphone Frame -->
+            <div class="w-full max-w-[348px] bg-ink rounded-[44px] p-[11px] neo-shadow-lg relative">
+              <!-- Inner Peach Screen -->
+              <div class="bg-peach rounded-[34px] overflow-hidden relative flex flex-col min-h-[640px] border-2 border-ink">
+
+                <!-- Status Bar & Notch -->
+                <div class="px-6 pt-3 pb-1 flex items-center justify-between text-[11px] font-extrabold text-ink">
+                  <span>09:41</span>
+                  <div class="w-20 h-5 bg-ink rounded-full"></div>
+                  <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h20V4L2 20z" /></svg>
+                    <div class="w-5 h-2.5 border-[1.8px] border-ink rounded-[3px] p-[1px] flex items-center">
+                      <div class="w-full h-full bg-ink rounded-[1px]"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- App Content Area -->
+                <div class="px-4 pt-2 pb-24 flex-1 flex flex-col gap-3">
+                  <!-- App Header -->
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[22px] font-black leading-tight tracking-tight">SakuHarian</div>
+                      <div class="text-[11px] font-bold text-neutral-700">Kelola uang harianmu</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <!-- Interactive Eye Privacy Toggle -->
+                      <button id="privacyToggleBtn" type="button" title="Mode Privasi" aria-label="Toggle Mode Privasi" class="w-10 h-10 rounded-full bg-white neo-btn-sm flex items-center justify-center cursor-pointer">
+                        <svg id="eyeIcon" class="w-5 h-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+
+                      <!-- Mood Smile Button -->
+                      <div id="moodBadge" class="w-11 h-11 rounded-full bg-lavenderNeo neo-border neo-shadow-sm flex items-center justify-center transition-colors">
+                        <svg id="moodIcon" class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                          <line x1="9" y1="9" x2="9.01" y2="9" />
+                          <line x1="15" y1="9" x2="15.01" y2="9" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pill Row: Streak, Hari Ini, Target -->
+                  <div class="flex items-center gap-1.5">
+                    <div class="flex-1 bg-yellowNeo neo-border neo-shadow-sm rounded-full py-1.5 px-2.5 text-[11px] font-black text-center flex items-center justify-center gap-1">
+                      <span>🔥</span> 7 hari
+                    </div>
+                    <div class="bg-white neo-border neo-shadow-sm rounded-full py-1.5 px-3 text-[11px] font-black text-center">
+                      Hari Ini
+                    </div>
+                    <div class="bg-white neo-border neo-shadow-sm rounded-full py-1.5 px-3 text-[11px] font-black text-center">
+                      Target
+                    </div>
+                  </div>
+
+                  <!-- Hero Card: Sisa Anggaran Hari Ini -->
+                  <div id="heroBudgetCard" class="bg-limeNeo neo-border neo-shadow rounded-[20px] p-4 transition-colors duration-300">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-xs font-extrabold">Sisa Anggaran Hari Ini</span>
+                      <span id="statusPill" class="bg-white border-2 border-ink rounded-full px-2.5 py-0.5 text-[10px] font-black">Aman</span>
+                    </div>
+                    <div id="remainingAmountText" class="text-[26px] font-black tracking-tight tabular-nums leading-tight">
+                      Rp 75.000
+                    </div>
+                    <div id="usedOfText" class="text-[11px] font-bold text-neutral-800 mt-1 tabular-nums">
+                      Terpakai Rp 25.000 dari Rp 100.000
+                    </div>
+                    <!-- Animated Capsule Progress Bar -->
+                    <div class="mt-3 h-3.5 w-full bg-white border-2 border-ink rounded-full overflow-hidden p-[1px]">
+                      <div id="budgetProgressBar" class="h-full bg-[#4CD964] rounded-full transition-all duration-500 ease-out" style="width: 25%;"></div>
+                    </div>
+                  </div>
+
+                  <!-- Card 2: Total Bulan Ini -->
+                  <div class="bg-orangeNeo neo-border neo-shadow rounded-[20px] p-4 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-extrabold">Total Bulan Ini</div>
+                      <div id="monthlyTotalText" class="text-[22px] font-black tracking-tight tabular-nums mt-0.5">
+                        Rp 1.250.000
+                      </div>
+                      <div class="text-[10.5px] font-bold text-neutral-800 mt-0.5">Desember 2026 &bull; 34 transaksi</div>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-white border-2 border-ink flex items-center justify-center shrink-0">
+                      <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- Card 3: Celengan -->
+                  <div class="bg-lavenderNeo neo-border neo-shadow rounded-[20px] p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex items-center gap-1.5 text-xs font-black">
+                        <span>🐷</span> Celengan
+                      </div>
+                      <span class="bg-white border-[1.8px] border-ink rounded-full px-2 py-0.5 text-[10px] font-black">+ Target</span>
+                    </div>
+                    <div class="bg-white border-2 border-ink rounded-2xl p-2.5">
+                      <div class="flex items-center justify-between text-[11px] font-black mb-1">
+                        <span>Dana Darurat</span>
+                        <span id="savingsAmountText" class="tabular-nums text-neutral-600">Rp 1,5jt / Rp 2jt</span>
+                      </div>
+                      <div class="h-2.5 w-full bg-cream border-[1.8px] border-ink rounded-full overflow-hidden">
+                        <div class="h-full bg-lavenderNeo rounded-full" style="width: 75%;"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- In-Phone Quick-Add Expense Popover (Hidden by default) -->
+                <div id="quickAddPanel" class="quick-add-panel hidden-panel absolute right-4 bottom-[144px] z-20 w-[238px] bg-white neo-border neo-shadow rounded-2xl p-3">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-black uppercase tracking-wide">Simulasi Catat Cepat</span>
+                    <button id="closeQuickAddBtn" type="button" class="text-xs font-black px-1.5 py-0.5 rounded hover:bg-peach cursor-pointer">&times;</button>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <button type="button" data-add-expense="20000" class="w-full text-left px-2.5 py-1.5 rounded-xl bg-cream hover:bg-yellowNeo border-2 border-ink text-[11.5px] font-extrabold flex items-center justify-between transition-colors cursor-pointer">
+                      <span>☕ Kopi Susu</span>
+                      <span class="tabular-nums">+Rp 20.000</span>
+                    </button>
+                    <button type="button" data-add-expense="30000" class="w-full text-left px-2.5 py-1.5 rounded-xl bg-cream hover:bg-orangeNeo border-2 border-ink text-[11.5px] font-extrabold flex items-center justify-between transition-colors cursor-pointer">
+                      <span>🍱 Makan Siang</span>
+                      <span class="tabular-nums">+Rp 30.000</span>
+                    </button>
+                    <button type="button" id="resetSimBtn" class="w-full text-center px-2.5 py-1.5 rounded-xl bg-ink text-white text-[11px] font-extrabold hover:opacity-90 transition-opacity cursor-pointer mt-0.5">
+                      ↺ Reset Simulasi
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Floating Bright Yellow Notepad Action Button (Above Right of Navbar) -->
+                <button id="fabAddBtn" type="button" title="Simulasi Catat Pengeluaran" aria-label="Simulasi Catat Pengeluaran" class="absolute right-4 bottom-[78px] z-20 w-13 h-13 w-[52px] h-[52px] rounded-full bg-yellowNeo neo-btn flex items-center justify-center cursor-pointer">
+                  <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                  </svg>
+                </button>
+
+                <!-- Dark Pill Floating Bottom Navigation Bar -->
+                <div class="absolute left-0 right-0 bottom-3.5 px-4 flex justify-center z-10">
+                  <div class="bg-ink rounded-full p-1.5 flex items-center gap-1.5 shadow-lg">
+                    <!-- Active Home Pill -->
+                    <div class="bg-white text-ink rounded-full px-3.5 py-2 flex items-center gap-1.5 text-[11px] font-black">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" /></svg>
+                      <span>Beranda</span>
+                    </div>
+                    <!-- Analytics -->
+                    <div class="w-9 h-9 rounded-full bg-[#2E2E36] text-white flex items-center justify-center">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
+                    </div>
+                    <!-- History -->
+                    <div class="w-9 h-9 rounded-full bg-[#2E2E36] text-white flex items-center justify-center">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></svg>
+                    </div>
+                    <!-- Settings -->
+                    <div class="w-9 h-9 rounded-full bg-[#2E2E36] text-white flex items-center justify-center">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Hint Caption -->
+            <p class="mt-4 text-xs sm:text-sm font-bold text-neutral-700 bg-white px-4 py-2 rounded-full neo-border neo-shadow-sm text-center">
+              ✨ Coba klik ikon <strong>Mata</strong> (Mode Privasi) atau tombol <strong>Catatan Kuning</strong> di atas!
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BENTO GRID FITUR UNGGULAN ==================== -->
+    <section id="fitur" class="py-16 sm:py-22 border-t-[2.5px] border-ink bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="max-w-2xl mb-12">
+          <span class="inline-block bg-peach px-3.5 py-1 rounded-full neo-border text-xs font-black uppercase tracking-wider mb-3">Fitur Unggulan</span>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-ink">
+            Semua yang Kamu Butuh untuk Tetap Hemat.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card 1: Mode Privasi -->
+          <div class="bg-limeNeo neo-border neo-shadow-lg rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-white neo-border neo-shadow-sm flex items-center justify-center mb-5">
+                <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </div>
+              <h3 class="text-2xl font-black mb-2.5">Mode Privasi</h3>
+              <p class="text-[15px] font-semibold text-neutral-800 leading-relaxed">
+                Sembunyikan nominal saldo dan pengeluaran dalam satu ketukan—status tetap tersimpan meski aplikasi ditutup, aman saat dibuka di tempat umum.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 2: Home Widget & Quick Action -->
+          <div class="bg-yellowNeo neo-border neo-shadow-lg rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-[52px] h-[52px] rounded-2xl bg-white neo-border neo-shadow-sm flex items-center justify-center mb-5">
+                <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </div>
+              <h3 class="text-2xl font-black mb-2.5">Home Widget &amp; Quick Action</h3>
+              <p class="text-[15px] font-semibold text-neutral-800 leading-relaxed">
+                Pantau sisa anggaran langsung dari Home Screen, atau tekan lama ikon aplikasi untuk langsung mencatat pengeluaran dan membuka Rekap PDF.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 3: Rekap PDF & Backup JSON/CSV -->
+          <div class="bg-lavenderNeo neo-border neo-shadow-lg rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-[52px] h-[52px] rounded-2xl bg-white neo-border neo-shadow-sm flex items-center justify-center mb-5">
+                <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+              </div>
+              <h3 class="text-2xl font-black mb-2.5">Rekap PDF &amp; Backup JSON/CSV</h3>
+              <p class="text-[15px] font-semibold text-neutral-800 leading-relaxed">
+                Ekspor laporan keuangan bulanan ke PDF rapi siap bagikan, lengkap dengan fitur backup dan restore data lokal kapan saja.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 4: Celengan Target & Streak Hemat -->
+          <div class="bg-orangeNeo neo-border neo-shadow-lg rounded-3xl p-7 flex flex-col justify-between">
+            <div>
+              <div class="w-[52px] h-[52px] rounded-2xl bg-white neo-border neo-shadow-sm flex items-center justify-center mb-5">
+                <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                </svg>
+              </div>
+              <h3 class="text-2xl font-black mb-2.5">Celengan Target &amp; Streak Hemat</h3>
+              <p class="text-[15px] font-semibold text-neutral-800 leading-relaxed">
+                Buat target tabungan impian, top-up langsung dari sisa anggaran harian, dan kumpulkan streak hari hematmu agar makin termotivasi.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CARA KERJA & PRIVASI ==================== -->
+    <section id="cara-kerja" class="py-16 sm:py-22 border-t-[2.5px] border-ink bg-cream">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="inline-block bg-yellowNeo px-3.5 py-1 rounded-full neo-border text-xs font-black uppercase tracking-wider mb-3">Cara Kerja</span>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-ink">
+            Mulai Kelola Keuangan dalam 3 Langkah
+          </h2>
+        </div>
+
+        <!-- 3 Numbered Step Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+          <div class="bg-white neo-border neo-shadow rounded-3xl p-6">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-limeNeo neo-border font-black text-lg mb-4">01</div>
+            <h3 class="text-xl font-black mb-2">Atur Batas Harian</h3>
+            <p class="text-sm font-semibold text-neutral-700 leading-relaxed">
+              Tentukan target pengeluaran harian atau bulanan sesuai kantongmu. Indikator warna otomatis memberi tahu saat anggaran aman atau mulai menipis.
+            </p>
+          </div>
+
+          <div class="bg-white neo-border neo-shadow rounded-3xl p-6">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-yellowNeo neo-border font-black text-lg mb-4">02</div>
+            <h3 class="text-xl font-black mb-2">Catat dalam 3 Detik</h3>
+            <p class="text-sm font-semibold text-neutral-700 leading-relaxed">
+              Ketuk tombol catatan melayang atau gunakan template cepat seperti Kopi Susu &amp; Makan Siang. Bisa juga langsung dari Home Widget!
+            </p>
+          </div>
+
+          <div class="bg-white neo-border neo-shadow rounded-3xl p-6">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-lavenderNeo neo-border font-black text-lg mb-4">03</div>
+            <h3 class="text-xl font-black mb-2">Pantau &amp; Evaluasi</h3>
+            <p class="text-sm font-semibold text-neutral-700 leading-relaxed">
+              Lihat grafik analitik kategori, pindahkan sisa uang ke Celengan Target, dan unduh Rekap PDF setiap akhir bulan.
+            </p>
+          </div>
+        </div>
+
+        <!-- Full-Width Privacy Callout Box -->
+        <div id="privasi" class="bg-ink text-white neo-border neo-shadow-lg rounded-[28px] p-7 sm:p-10 relative overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7">
+              <div class="inline-flex items-center gap-2 bg-limeNeo text-ink px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-4">
+                🔒 Privasi Tanpa Kompromi
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight mb-3">
+                100% Offline-First, Privasi Penuh.
+              </h2>
+              <p class="text-sm sm:text-base text-neutral-300 font-medium leading-relaxed">
+                Catatan keuanganmu adalah urusan pribadimu. SakuHarian dirancang bekerja sepenuhnya di perangkatmu tanpa perlu koneksi internet maupun server pihak ketiga.
+              </p>
+            </div>
+            <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="bg-[#232329] border-2 border-neutral-700 rounded-2xl p-4">
+                <div class="text-yellowNeo font-black text-sm mb-1">Tanpa Login / Akun</div>
+                <div class="text-xs text-neutral-300 font-medium">Buka aplikasi dan langsung pakai tanpa isi email.</div>
+              </div>
+              <div class="bg-[#232329] border-2 border-neutral-700 rounded-2xl p-4">
+                <div class="text-limeNeo font-black text-sm mb-1">Tanpa Pelacak</div>
+                <div class="text-xs text-neutral-300 font-medium">Tidak ada iklan maupun analitik pihak ketiga.</div>
+              </div>
+              <div class="bg-[#232329] border-2 border-neutral-700 rounded-2xl p-4">
+                <div class="text-lavenderNeo font-black text-sm mb-1">Data Lokal 100%</div>
+                <div class="text-xs text-neutral-300 font-medium">Semua transaksi tersimpan aman di memori HP-mu.</div>
+              </div>
+              <div class="bg-[#232329] border-2 border-neutral-700 rounded-2xl p-4">
+                <div class="text-orangeNeo font-black text-sm mb-1">APK Super Ringan</div>
+                <div class="text-xs text-neutral-300 font-medium">Cepat dibuka, hemat baterai, dan tidak membebani memori.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ ACCORDION ==================== -->
+    <section id="faq" class="py-16 sm:py-22 border-t-[2.5px] border-ink bg-white">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-10">
+          <span class="inline-block bg-lavenderNeo px-3.5 py-1 rounded-full neo-border text-xs font-black uppercase tracking-wider mb-3">FAQ</span>
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-ink">Pertanyaan Umum</h2>
+        </div>
+
+        <div class="flex flex-col gap-4" id="faqList">
+          <!-- FAQ 1 -->
+          <div class="accordion-item bg-cream neo-border neo-shadow rounded-2xl" data-open="true">
+            <button type="button" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-black text-base cursor-pointer">
+              <span>Bagaimana cara menginstal APK SakuHarian di Android?</span>
+              <span class="accordion-icon w-8 h-8 rounded-full bg-yellowNeo border-2 border-ink flex items-center justify-center text-lg font-black shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-5 pb-4 text-sm font-semibold text-neutral-700 leading-relaxed">
+                Unduh file APK melalui tombol <strong>Unduh APK</strong>, buka file yang telah selesai diunduh dari folder <em>Downloads</em>, lalu izinkan opsi <em>"Instal dari sumber tidak dikenal"</em> (Install unknown apps) jika diminta oleh Android. Setelah itu ketuk <strong>Instal</strong> dan aplikasi siap digunakan.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="accordion-item bg-cream neo-border neo-shadow rounded-2xl" data-open="false">
+            <button type="button" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-black text-base cursor-pointer">
+              <span>Apakah data aman jika saya ganti HP?</span>
+              <span class="accordion-icon w-8 h-8 rounded-full bg-yellowNeo border-2 border-ink flex items-center justify-center text-lg font-black shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-5 pb-4 text-sm font-semibold text-neutral-700 leading-relaxed">
+                Ya! Di menu <strong>Pengaturan &rarr; Backup &amp; Restore</strong>, kamu bisa menyalin atau mengekspor seluruh data (transaksi, anggaran, kategori, celengan) dalam format <strong>JSON</strong> atau <strong>CSV</strong>, lalu memulihkannya kembali di HP barumu kapan saja.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="accordion-item bg-cream neo-border neo-shadow rounded-2xl" data-open="false">
+            <button type="button" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-black text-base cursor-pointer">
+              <span>Apakah aplikasi ini butuh internet atau pendaftaran akun?</span>
+              <span class="accordion-icon w-8 h-8 rounded-full bg-yellowNeo border-2 border-ink flex items-center justify-center text-lg font-black shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-5 pb-4 text-sm font-semibold text-neutral-700 leading-relaxed">
+                Tidak sama sekali. SakuHarian bekerja <strong>100% offline</strong> tanpa pendaftaran akun, tanpa login, dan tanpa iklan. Semua pencatatan langsung tersimpan secara lokal di HP-mu.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="accordion-item bg-cream neo-border neo-shadow rounded-2xl" data-open="false">
+            <button type="button" class="accordion-trigger w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-black text-base cursor-pointer">
+              <span>Apakah mendukung Bahasa Indonesia dan Inggris?</span>
+              <span class="accordion-icon w-8 h-8 rounded-full bg-yellowNeo border-2 border-ink flex items-center justify-center text-lg font-black shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner px-5 pb-4 text-sm font-semibold text-neutral-700 leading-relaxed">
+                Ya, SakuHarian mendukung penuh <strong>Bahasa Indonesia</strong> dan <strong>Bahasa Inggris</strong>. Kamu bisa mengganti bahasa kapan saja melalui halaman Pengaturan, dan tampilan Home Widget akan ikut menyesuaikan otomatis.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FINAL CTA BANNER ==================== -->
+    <section class="py-16 sm:py-20 border-t-[2.5px] border-ink bg-peach">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="bg-yellowNeo neo-border neo-shadow-lg rounded-[32px] p-8 sm:p-12 text-center">
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-ink mb-3">
+            Siap Mulai Hemat Hari Ini?
+          </h2>
+          <p class="text-sm sm:text-base font-bold text-neutral-800 max-w-xl mx-auto mb-7">
+            Pasang SakuHarian sekarang, atur batas harianmu, dan rasakan nyamannya mencatat pengeluaran tanpa ribet.
+          </p>
+          <button type="button" data-open-download class="inline-flex items-center justify-center gap-2.5 bg-ink text-white font-black text-base px-8 py-4 rounded-2xl neo-btn cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Unduh APK Sekarang
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-cream border-t-[2.5px] border-ink py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-yellowNeo neo-border flex items-center justify-center">
+          <svg class="w-5 h-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z" />
+            <path d="M16 11h.01" />
+          </svg>
+        </div>
+        <span class="text-lg font-black">SakuHarian</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-sm font-bold">
+        <a href="#fitur" class="hover:underline">Fitur</a>
+        <a href="#cara-kerja" class="hover:underline">Cara Kerja</a>
+        <a href="#privasi" class="hover:underline">Privasi</a>
+        <a href="#faq" class="hover:underline">FAQ</a>
+      </div>
+
+      <p class="text-xs sm:text-sm font-bold text-neutral-700 text-center sm:text-right">
+        &copy; 2026 SakuHarian &bull; Dibuat dengan Flutter
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== DOWNLOAD APK MODAL ==================== -->
+  <div id="downloadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+    <div id="downloadModalCard" class="w-full max-w-md bg-cream neo-border neo-shadow-lg rounded-3xl p-6 sm:p-7 relative">
+      <!-- Close Button -->
+      <button id="closeModalBtn" type="button" aria-label="Tutup modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white neo-btn-sm flex items-center justify-center text-lg font-black cursor-pointer">
+        &times;
+      </button>
+
+      <!-- App Badge -->
+      <div class="inline-flex items-center gap-2 bg-limeNeo px-3.5 py-1 rounded-full neo-border text-xs font-black mb-4">
+        🤖 SakuHarian untuk Android
+      </div>
+
+      <h3 id="downloadModalTitle" class="text-2xl font-black tracking-tight mb-2">
+        Unduh File APK
+      </h3>
+      <p class="text-sm font-semibold text-neutral-700 mb-5">
+        Gratis, ringan, dan 100% offline. Ikuti 3 langkah singkat ini untuk memasang di HP Android-mu:
+      </p>
+
+      <!-- 3-Step Install Instructions -->
+      <ol class="space-y-2.5 text-sm font-bold text-ink mb-6 bg-white neo-border rounded-2xl p-4">
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-yellowNeo border-[1.8px] border-ink text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Ketuk tombol <strong>Download APK</strong> di bawah ini.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-yellowNeo border-[1.8px] border-ink text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>Buka file <code>SakuHarian-release.apk</code> dari notifikasi atau folder <em>Downloads</em>.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-yellowNeo border-[1.8px] border-ink text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Izinkan <em>"Instal dari sumber tidak dikenal"</em> jika diminta, lalu ketuk <strong>Instal</strong>.</span>
+        </li>
+      </ol>
+
+      <!--
+        TODO DEVELOPER:
+        Ganti href="#link-apk-kamu" di bawah ini dengan URL file APK rilis kamu
+        (misalnya dari GitHub Releases, Google Drive direct link, atau hosting sendiri).
+      -->
+      <a id="apkDownloadLink" href="file/SakuHarian.apk" class="w-full inline-flex items-center justify-center gap-2 bg-yellowNeo text-ink font-black text-base py-3.5 rounded-2xl neo-btn">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Download APK (Android)
+      </a>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-250">
+    <div id="toastMessage" class="bg-ink text-white text-xs sm:text-sm font-extrabold px-5 py-3 rounded-2xl neo-border neo-shadow-sm text-center max-w-xs sm:max-w-md">
+      Pesan notifikasi
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT INTERACTIONS ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Helper: Format Rupiah ----------
+      function formatRupiah(num) {
+        return 'Rp ' + Math.abs(num).toLocaleString('id-ID');
+      }
+
+      // ---------- Toast Notification ----------
+      const toastEl = document.getElementById('toast');
+      const toastMsgEl = document.getElementById('toastMessage');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastMsgEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-3');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', 'translate-y-3');
+        }, 3200);
+      }
+
+      // ---------- Mobile Hamburger Menu ----------
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.toggle('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      mobileNavLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // ---------- Interactive Phone Mockup State ----------
+      const STORAGE_PRIVACY_KEY = 'sakuharian_demo_privacy_hidden';
+      const DAILY_LIMIT = 100000;
+      const INITIAL_TODAY_SPENT = 25000;
+      const INITIAL_MONTH_SPENT = 1250000;
+
+      let todaySpent = INITIAL_TODAY_SPENT;
+      let monthSpent = INITIAL_MONTH_SPENT;
+      let isPrivacyHidden = false;
+
+      try {
+        isPrivacyHidden = localStorage.getItem(STORAGE_PRIVACY_KEY) === 'true';
+      } catch (_) {
+        isPrivacyHidden = false;
+      }
+
+      // DOM Elements inside Phone Mockup
+      const privacyToggleBtn = document.getElementById('privacyToggleBtn');
+      const eyeIcon = document.getElementById('eyeIcon');
+      const moodBadge = document.getElementById('moodBadge');
+      const moodIcon = document.getElementById('moodIcon');
+      const heroBudgetCard = document.getElementById('heroBudgetCard');
+      const statusPill = document.getElementById('statusPill');
+      const remainingAmountText = document.getElementById('remainingAmountText');
+      const usedOfText = document.getElementById('usedOfText');
+      const budgetProgressBar = document.getElementById('budgetProgressBar');
+      const monthlyTotalText = document.getElementById('monthlyTotalText');
+      const savingsAmountText = document.getElementById('savingsAmountText');
+
+      const fabAddBtn = document.getElementById('fabAddBtn');
+      const quickAddPanel = document.getElementById('quickAddPanel');
+      const closeQuickAddBtn = document.getElementById('closeQuickAddBtn');
+      const resetSimBtn = document.getElementById('resetSimBtn');
+      const quickAddButtons = document.querySelectorAll('[data-add-expense]');
+
+      function maskValue(formatted) {
+        return isPrivacyHidden ? 'Rp ••••••' : formatted;
+      }
+
+      function renderPhoneMockup() {
+        const remaining = DAILY_LIMIT - todaySpent;
+        const ratio = todaySpent / DAILY_LIMIT;
+        const pct = Math.min(100, Math.max(0, Math.round(ratio * 100)));
+
+        const isOver = ratio > 1.0;
+        const isCaution = !isOver && ratio >= 0.7;
+
+        // Update Hero Card Colors & Status
+        heroBudgetCard.classList.remove('bg-limeNeo', 'bg-yellowNeo', 'bg-coralNeo');
+        moodBadge.classList.remove('bg-lavenderNeo', 'bg-yellowNeo', 'bg-coralNeo');
+
+        if (isOver) {
+          heroBudgetCard.classList.add('bg-coralNeo');
+          moodBadge.classList.add('bg-coralNeo');
+          statusPill.textContent = 'Melebihi';
+          budgetProgressBar.style.backgroundColor = '#FF5E5B';
+          moodIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>';
+        } else if (isCaution) {
+          heroBudgetCard.classList.add('bg-yellowNeo');
+          moodBadge.classList.add('bg-yellowNeo');
+          statusPill.textContent = 'Waspada';
+          budgetProgressBar.style.backgroundColor = '#FF9F1C';
+          moodIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>';
+        } else {
+          heroBudgetCard.classList.add('bg-limeNeo');
+          moodBadge.classList.add('bg-lavenderNeo');
+          statusPill.textContent = 'Aman';
+          budgetProgressBar.style.backgroundColor = '#4CD964';
+          moodIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>';
+        }
+
+        // Update Amounts (with Privacy Mask)
+        if (remaining >= 0) {
+          remainingAmountText.textContent = maskValue(formatRupiah(remaining));
+        } else {
+          remainingAmountText.textContent = 'Lebih ' + maskValue(formatRupiah(Math.abs(remaining)));
+        }
+
+        usedOfText.textContent = `Terpakai ${maskValue(formatRupiah(todaySpent))} dari ${maskValue(formatRupiah(DAILY_LIMIT))}`;
+        monthlyTotalText.textContent = maskValue(formatRupiah(monthSpent));
+        savingsAmountText.textContent = isPrivacyHidden ? 'Rp ••• / Rp •••' : 'Rp 1,5jt / Rp 2jt';
+
+        // Update Progress Bar
+        budgetProgressBar.style.width = pct + '%';
+
+        // Update Eye Privacy Button State
+        if (isPrivacyHidden) {
+          privacyToggleBtn.classList.remove('bg-white');
+          privacyToggleBtn.classList.add('bg-yellowNeo');
+          eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+        } else {
+          privacyToggleBtn.classList.remove('bg-yellowNeo');
+          privacyToggleBtn.classList.add('bg-white');
+          eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+        }
+      }
+
+      // Toggle Privacy Mode
+      privacyToggleBtn.addEventListener('click', () => {
+        isPrivacyHidden = !isPrivacyHidden;
+        try {
+          localStorage.setItem(STORAGE_PRIVACY_KEY, String(isPrivacyHidden));
+        } catch (_) {}
+        renderPhoneMockup();
+        showToast(isPrivacyHidden ? 'Mode Privasi aktif — nominal disembunyikan' : 'Mode Privasi nonaktif — nominal ditampilkan');
+      });
+
+      // Toggle Quick-Add Popover
+      fabAddBtn.addEventListener('click', () => {
+        quickAddPanel.classList.toggle('hidden-panel');
+      });
+
+      closeQuickAddBtn.addEventListener('click', () => {
+        quickAddPanel.classList.add('hidden-panel');
+      });
+
+      // Simulate Adding Expense
+      quickAddButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const amt = parseInt(btn.getAttribute('data-add-expense'), 10) || 0;
+          todaySpent += amt;
+          monthSpent += amt;
+          renderPhoneMockup();
+          showToast(`Simulasi: +${formatRupiah(amt)} ditambahkan!`);
+        });
+      });
+
+      // Reset Simulation
+      resetSimBtn.addEventListener('click', () => {
+        todaySpent = INITIAL_TODAY_SPENT;
+        monthSpent = INITIAL_MONTH_SPENT;
+        renderPhoneMockup();
+        quickAddPanel.classList.add('hidden-panel');
+        showToast('Simulasi anggaran dikembalikan ke awal');
+      });
+
+      // Initial render
+      renderPhoneMockup();
+
+      // ---------- FAQ Accordion ----------
+      const accordionTriggers = document.querySelectorAll('.accordion-trigger');
+      accordionTriggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const item = trigger.closest('.accordion-item');
+          const isOpen = item.getAttribute('data-open') === 'true';
+          // Close others for cleaner UX
+          document.querySelectorAll('.accordion-item').forEach((other) => {
+            other.setAttribute('data-open', 'false');
+          });
+          if (!isOpen) {
+            item.setAttribute('data-open', 'true');
+          }
+        });
+      });
+
+      // ---------- Download APK Modal ----------
+      const downloadModal = document.getElementById('downloadModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const openDownloadBtns = document.querySelectorAll('[data-open-download]');
+      const apkDownloadLink = document.getElementById('apkDownloadLink');
+
+      function openDownloadModal() {
+        downloadModal.classList.remove('hidden');
+        downloadModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDownloadModal() {
+        downloadModal.classList.add('hidden');
+        downloadModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      openDownloadBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          openDownloadModal();
+        });
+      });
+
+      closeModalBtn.addEventListener('click', closeDownloadModal);
+
+      downloadModal.addEventListener('click', (e) => {
+        if (e.target === downloadModal) closeDownloadModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !downloadModal.classList.contains('hidden')) {
+          closeDownloadModal();
+        }
+      });
+
+      apkDownloadLink.addEventListener('click', (e) => {
+        if (apkDownloadLink.getAttribute('href') === '#link-apk-kamu') {
+          e.preventDefault();
+          showToast('Ganti href="#link-apk-kamu" dengan link file APK rilis kamu ya!');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
