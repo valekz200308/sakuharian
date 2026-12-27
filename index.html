@@ -1929,7 +1929,7 @@
                       </div>
                     </div>
 
-                    <!-- Orange Monthly Total Card (FIXED strict flex row) -->
+                    <!-- Orange Monthly Total Card (STRICT strict flex row) -->
                     <div class="p-card p-card-month">
                       <div class="p-month-left">
                         <div class="p-card-label" data-i18n="phoneMonthTitle">Total Bulan Ini</div>
@@ -2335,7 +2335,7 @@
         </li>
         <li>
           <span class="modal-step-num">2</span>
-          <span data-i18n-html="modalStep2">Buka file <code>SakuHarian-release.apk</code> dari folder <em>Downloads</em>.</span>
+          <span data-i18n-html="modalStep2">Buka file <code>app-release.apk</code> dari folder <em>Downloads</em>.</span>
         </li>
         <li>
           <span class="modal-step-num">3</span>
@@ -2343,8 +2343,7 @@
         </li>
       </ol>
 
-      <!-- TODO: Ganti href="#link-apk-kamu" dengan tautan GitHub Release / APK rilis kamu -->
-      <a id="apkDownloadLink" href="file/SakuHarian.apk" class="neo-btn neo-btn-yellow modal-download-btn">
+      <a id="apkDownloadLink" href="https://github.com/valekz200308/sakuharian-releases/releases/latest/download/app-release.apk" class="neo-btn neo-btn-yellow modal-download-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="7 10 12 15 17 10" />
@@ -2458,7 +2457,6 @@
           toastPrivOff: 'Mode Privasi nonaktif — nominal ditampilkan',
           toastAdded: function (n, a) { return n + ' (+' + a + ') ditambahkan ke demo!'; },
           toastReset: 'Simulasi dikembalikan ke awal',
-          toastApk: 'Ganti href="#link-apk-kamu" dengan link file APK rilis kamu.',
           featBadge: 'Fitur Unggulan',
           featHeading: 'Semua yang Kamu Butuh untuk Tetap Hemat.',
           feat1Title: 'Mode Privasi',
@@ -2505,7 +2503,7 @@
           modalTitle: 'Unduh File APK',
           modalDesc: 'Ringan, tanpa iklan, dan data tersimpan lokal di HP-mu. Ikuti 3 langkah berikut untuk instalasi:',
           modalStep1: 'Ketuk tombol <strong>Download APK</strong> di bawah ini.',
-          modalStep2: 'Buka file <code>SakuHarian-release.apk</code> dari folder <em>Downloads</em>.',
+          modalStep2: 'Buka file <code>app-release.apk</code> dari folder <em>Downloads</em>.',
           modalStep3: 'Izinkan <em>Instal dari sumber tidak dikenal</em> jika diminta, lalu ketuk <strong>Instal</strong>.',
           modalBtn: 'Download APK (Android)',
         },
@@ -2619,7 +2617,7 @@
           modalTitle: 'Download APK File',
           modalDesc: 'Lightweight, ad-free, and stored locally on your phone. Follow these 3 quick steps to install:',
           modalStep1: 'Tap the <strong>Download APK</strong> button below.',
-          modalStep2: 'Open <code>SakuHarian-release.apk</code> from your <em>Downloads</em> folder.',
+          modalStep2: 'Open <code>app-release.apk</code> from your <em>Downloads</em> folder.',
           modalStep3: 'Allow <em>Install unknown apps</em> if prompted, then tap <strong>Install</strong>.',
           modalBtn: 'Download APK (Android)',
         }
@@ -2632,6 +2630,7 @@
       var monthSpent = INIT_MONTH;
       var txCount = INIT_TX_COUNT;
       var activeTab = 'home';
+      var latestTag = '';
 
       var defaultHistory = [
         { emoji: '🍱', nameKey: 'itemSnack', catKey: 'catFood', amount: 25000 }
@@ -2654,6 +2653,14 @@
 
       function mask(str) {
         return isHidden ? 'Rp ••••••' : str;
+      }
+
+      function updateModalBadge() {
+        var badge = document.querySelector('[data-i18n="modalBadge"]');
+        if (!badge) return;
+        badge.textContent = latestTag
+          ? latestTag + ' • ' + tr('modalBadge')
+          : tr('modalBadge');
       }
 
       // Toast helper
@@ -2799,6 +2806,7 @@
         }
 
         renderPhone();
+        updateModalBadge();
       }
 
       function togglePrivacy() {
@@ -2933,12 +2941,16 @@
         }
       });
 
-      document.getElementById('apkDownloadLink').addEventListener('click', function (e) {
-        if (this.getAttribute('href') === '#link-apk-kamu') {
-          e.preventDefault();
-          showToast(tr('toastApk'));
-        }
-      });
+      // Fetch latest release tag from GitHub Releases
+      fetch('https://api.github.com/repos/valekz200308/sakuharian-releases/releases/latest')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data && data.tag_name) {
+            latestTag = data.tag_name;
+            updateModalBadge();
+          }
+        })
+        .catch(function () {});
 
       // Init
       applyLanguage(lang);
